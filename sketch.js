@@ -13,17 +13,22 @@ notes:
 - type point size
 - shapes
 - different font weights, styles
-- preview font when selected at step 2
-- move questions to below canvas
 - solid shape or outline shape
 - random button
 - sliders at end
 
+DONE:
+- preview font when selected at step 2
 
--add proxima nova, ttnorms
+TO DO:
+- move elements to above canvas
+- add fonts: proxima nova, ttnorms
+- canvas & html elements wrapper div?
 */ 
 
 // VARIABLES
+
+let wrapper; // container for canvas and html elements
 
 // counters
 let stepNum = 0;
@@ -39,43 +44,45 @@ let textColorPicker;
 
 // fonts
 let euclidBold;
+let ttNormsEEB;
 
 // NATIVE FUNCTIONS
-
-function preload() {
-}
-
 async function setup() {
-    createCanvas(800, 600);
+    wrapper = createDiv().style('position', 'relative').size(800, 600);
+    createCanvas(800, 600).parent(wrapper);
 
+    // load local fonts
     euclidBold = await loadFont('fonts/euclid-circular-a-bold.ttf');
+    ttNormsEEB = await loadFont('fonts/TT_Norms_Pro_Trial_Expanded_ExtraBlack.ttf');
 
-    // brand name text box
+    // brand name input text box
     nameInput = createInput("type brand name");
     
-    // font dropdown
+    // fonts dropdown
     fontSelect = createSelect();
     fontSelect.option("Georgia");
     fontSelect.option("Arial");
     fontSelect.option("Courier New");
     fontSelect.option("Impact");
     fontSelect.option("Inter");
+    fontSelect.option("Proxima Nova Regular");
     fontSelect.option("Euclid Circular Bold");
+    fontSelect.option("TT Norms Pro Expanded Extra Black")
 
     // color pickers    
     bgColorPicker = createColorPicker('#ffffff');
     textColorPicker = createColorPicker('#000000');
 
-    // create 'next' button
-    nextButton = createButton("Next ->");
+    // create 'next' button and listen for click to advance
+    nextButton = createButton("next");
     nextButton.mousePressed(goNext);
 
-    // create 'back' button
-    backButton = createButton("<- Back");
+    // create 'back' button and listen for click to go back
+    backButton = createButton("back");
     backButton.mousePressed(goBack);
 
-    // create 'download' button
-    downloadButton = createButton("Download png");
+    // create 'download' button and listen for click to download png
+    downloadButton = createButton("download png");
     downloadButton.mousePressed(downloadMark);
 
     // call updateUI once first (shows only 'next' button by default)
@@ -85,22 +92,30 @@ async function setup() {
 function draw() {
     background(255);
 
-    // text appearance
-    fill(30);
+    // question text appearance
+    fill(0);
     textAlign(CENTER, CENTER);
     textFont("sans-serif");
     textSize(24);
+    headerBar();
 
     // show text based on stepNum value (where they are in flow)
     if (stepNum === 0) { // type input brand name
-        text("1. What is the name of your brand?", width/2, height/2);
+        text("1. What is the name of your brand?", width/2, 50);
     } else if (stepNum === 1) { // font dropdown
-        text("2. Choose a font", width/2, 60);
+        text("2. Choose a font", width/2, 50);
         applyFont();
         textSize(60);
         text(nameInput.value(), width/2, height/2 + 20);
     } else if (stepNum === 2) { // color pickers
-        text("3. Pick your brand colors (top = bg, bottom = text)", width/2, height/2);
+        // changes bg color to chosen value
+        background(bgColorPicker.value());
+        headerBar();
+        text("3. Pick your brand colors (top = bg, bottom = text)", width/2,50);
+        fill(textColorPicker.value());
+        textSize(60);
+        applyFont();
+        text(nameInput.value(), width/2, height/2 + 20);
     } else if (stepNum === 3) { // final wordmark displayed
         background(bgColorPicker.value());
         fill(textColorPicker.value());
@@ -109,30 +124,11 @@ function draw() {
         text(nameInput.value(), width/2, height/3);
     }
 
-    
-
-
 }
 
 // CUSTOM FUNCTIONS
 
-// increases stepNum by 1 and updates UI based on its value
-function goNext() {
-    if (stepNum < 3) {
-        stepNum++;
-        updateUI();
-    }
-}
-
-// decreases stepNum by 1 and updates UI based on its value
-function goBack() {
-    if (stepNum > 1 || stepNum < 4) {
-        stepNum--;
-        updateUI();
-    }
-}
-
-// shows or hides elements based on step number. always shows 'next' button, unless on last step.
+// shows or hides html elements based on step number. 
 function updateUI() {
     nameInput.hide();
     fontSelect.hide();
@@ -158,10 +154,45 @@ function updateUI() {
     }
 }
 
+// increases stepNum by 1 and updates UI based on its value
+function goNext() {
+    if (stepNum < 3) {
+        stepNum++;
+        updateUI();
+    }
+}
+
+// listens for Enter key pressed to goNext() and advance forward a step
+function keyPressed() {
+    if (key === "Enter") {
+        goNext();
+    }
+}
+
+// decreases stepNum by 1 and updates UI based on its value
+function goBack() {
+    if (stepNum > 1 || stepNum < 4) {
+        stepNum--;
+        updateUI();
+    }
+}
+
+// draws static header bar for question text
+function headerBar() {
+    noStroke();
+    fill(222);
+    rect(0,0,width,100);
+    fill(0);
+}
+
 // applies chosen font, including necessary check for locally stored font variables
 function applyFont() {
     if (fontSelect.value() === "Euclid Circular Bold") {
         textFont(euclidBold);
+    } else if (fontSelect.value() === "Proxima Nova Regular") {
+        textFont("proxima-nova");
+    } else if (fontSelect.value() === "TT Norms Pro Expanded Extra Black") {
+        textFont(ttNormsEEB);
     } else {
         textFont(fontSelect.value());
     }
