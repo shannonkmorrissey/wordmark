@@ -4,7 +4,7 @@ wordmark generator (working title) is a web based tool that asks a user to
 type a word and make design selections then generates a wordmark based 
 on the selections made
 
-- keeps track of which step user is on and shows relevant text
+- keeps track of which step user is on and shows relevant UI
 - takes user text input for brand name
 - takes user selection from dropdown for font choice
 - takes user selection from color pickers for colors
@@ -19,10 +19,11 @@ notes:
 
 DONE:
 - preview font when selected at step 2
+- add fonts: proxima nova, ttnorms
+- start over button
 
 TO DO:
 - move elements to above canvas
-- add fonts: proxima nova, ttnorms
 - canvas & html elements wrapper div?
 */ 
 
@@ -34,13 +35,15 @@ let wrapper; // container for canvas and html elements
 let stepNum = 0;
 
 // elements
-let nextButton;
-let backButton;
-let downloadButton;
+let btnNext;
+let btnBack;
+let btnRefresh;
+let btnSavePNG;
 let nameInput;
 let fontSelect;
 let bgColorPicker;
 let textColorPicker;
+let typeSize;
 
 // fonts
 let euclidBold;
@@ -54,11 +57,23 @@ async function setup() {
     // load local fonts
     euclidBold = await loadFont('fonts/euclid-circular-a-bold.ttf');
     ttNormsEEB = await loadFont('fonts/TT_Norms_Pro_Trial_Expanded_ExtraBlack.ttf');
-
-    // brand name input text box
-    nameInput = createInput("type brand name");
     
-    // fonts dropdown
+    // create 'next' button and listen for click to advance
+    btnNext = createButton("next");
+    btnNext.mousePressed(goNext);
+
+    // create 'back' button and listen for click to go back
+    btnBack = createButton("back");
+    btnBack.mousePressed(goBack);
+
+    // start over button (reloads entire page)
+    btnRefresh = createButton("start over");
+    btnRefresh.mousePressed(pageRefresh);
+
+    // STEP 1: brand name input text box
+    nameInput = createInput("type brand name");
+
+    // STEP 2: fonts dropdown
     fontSelect = createSelect();
     fontSelect.option("Georgia");
     fontSelect.option("Arial");
@@ -69,21 +84,17 @@ async function setup() {
     fontSelect.option("Euclid Circular Bold");
     fontSelect.option("TT Norms Pro Expanded Extra Black")
 
-    // color pickers    
+    // STEP 3: color pickers    
     bgColorPicker = createColorPicker('#ffffff');
     textColorPicker = createColorPicker('#000000');
 
-    // create 'next' button and listen for click to advance
-    nextButton = createButton("next");
-    nextButton.mousePressed(goNext);
-
-    // create 'back' button and listen for click to go back
-    backButton = createButton("back");
-    backButton.mousePressed(goBack);
+    // STEP 4: type point size (number)
+    typeSize = createInput();
+    typeSize.attribute("type", "number");
 
     // create 'download' button and listen for click to download png
-    downloadButton = createButton("download png");
-    downloadButton.mousePressed(downloadMark);
+    btnSavePNG = createButton("download png");
+    btnSavePNG.mousePressed(savePNG);
 
     // call updateUI once first (shows only 'next' button by default)
     updateUI();
@@ -116,7 +127,13 @@ function draw() {
         textSize(60);
         applyFont();
         text(nameInput.value(), width/2, height/2 + 20);
-    } else if (stepNum === 3) { // final wordmark displayed
+    } else if (stepNum === 3) { // type point size
+        background(bgColorPicker.value());
+        headerBar();
+        text("4. Enter a type point size - any number you can think of", width/2,50);
+        textSize(typeSize.value());
+        text(nameInput.value(), width/2, height/2 + 20);
+    } else if (stepNum === 4) { // final wordmark displayed
         background(bgColorPicker.value());
         fill(textColorPicker.value());
         applyFont();
@@ -134,23 +151,27 @@ function updateUI() {
     fontSelect.hide();
     bgColorPicker.hide();
     textColorPicker.hide();
-    downloadButton.hide();
-    backButton.hide();
-    nextButton.show();
+    typeSize.hide();
+    btnSavePNG.hide();
+    btnBack.hide();
+    btnNext.show();
 
     if (stepNum === 0) {
         nameInput.show();
     } else if (stepNum === 1) {
         fontSelect.show();
-        backButton.show()
+        btnBack.show()
     } else if (stepNum === 2) {
         bgColorPicker.show();
         textColorPicker.show();
-        backButton.show()
+        btnBack.show()
     } else if (stepNum === 3) {
-        nextButton.hide();
-        downloadButton.show();
-        backButton.show()
+        typeSize.show();
+        btnBack.show();
+    } else if (stepNum === 4) {
+        btnNext.hide();
+        btnSavePNG.show();
+        btnBack.show()
     }
 }
 
@@ -177,6 +198,10 @@ function goBack() {
     }
 }
 
+function pageRefresh() {
+    location.reload();
+}
+
 // draws static header bar for question text
 function headerBar() {
     noStroke();
@@ -198,6 +223,7 @@ function applyFont() {
     }
 }
 
-function downloadMark() {
+// downloads png of canvas
+function savePNG() {
     saveCanvas("wordmark", "png");
 }
