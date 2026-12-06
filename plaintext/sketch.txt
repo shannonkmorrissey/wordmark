@@ -33,6 +33,7 @@ TO DO:
 let stepNum = 0;
 
 // elements
+let question;
 let btnNext;
 let btnBack;
 let btnRefresh;
@@ -102,6 +103,9 @@ async function setup() {
     btnSavePNG.mousePressed(savePNG);
     btnSavePNG.parent("controlsWrapper");
 
+    // question selector
+    select("#question");
+
     // call updateUI once first (shows only 'next' button by default)
     updateUI();
     
@@ -110,12 +114,6 @@ async function setup() {
 function draw() {
 
     background(bgColorPicker.value());
-    push();
-        stroke(0);
-        strokeWeight(1);
-        noFill();
-        rect(1,1,width-2,height-100,5)
-    pop();
 
 
     // question text appearance
@@ -149,11 +147,10 @@ function draw() {
         textSize(24);
         textFont("sans-serif");
         text("4. Enter a type point size - any number you can think of", width/2, height - 50);
-        
     // FINAL WORDMARK
     } else if (stepNum === 4) {
         applyFont();
-        text(nameInput.value(), width/2, height/3);
+        text(nameInput.value(), width/2, height/2);
     }
 
 }
@@ -172,6 +169,7 @@ function updateUI() {
     btnNext.show();
 
     if (stepNum === 0) {
+        question.html("What's your brand name?");
         nameInput.show();
     } else if (stepNum === 1) {
         fontSelect.show();
@@ -229,7 +227,8 @@ function pageRefresh() {
 // draws static header bar for question text
 function questionBar() {
     fill(255);
-    rect(1,height-100,width-2,99,5);
+    noStroke();
+    rect(0,height-100,width,100);
     fill(0);
 }
 

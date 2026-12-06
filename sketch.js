@@ -14,17 +14,20 @@ notes:
 - different font weights, styles
 - solid shape or outline shape
 - random button
-- sliders at end
+
 
 DONE:
 - preview font when selected at step 2
 - add fonts: proxima nova, ttnorms
 - start over button
 - type point size
+- move elements to below canvas
+- canvas & html elements wrapper divs
+- inputs at end
 
 TO DO:
-- move elements to above canvas
-- canvas & html elements wrapper div?
+
+
 */ 
 
 // VARIABLES
@@ -33,6 +36,7 @@ TO DO:
 let stepNum = 0;
 
 // elements
+let question;
 let btnNext;
 let btnBack;
 let btnRefresh;
@@ -57,26 +61,11 @@ async function setup() {
     
     // STEP 1: brand name input text box
     nameInput = createInput("cool brand");
-    nameInput.parent("controlsWrapper");
-
-    // create 'next' button and listen for click to advance
-    btnNext = createButton("next");
-    btnNext.parent("controlsWrapper");
-    btnNext.mousePressed(goNext);
-    
-    // create 'back' button and listen for click to go back
-    btnBack = createButton("back");
-    btnBack.mousePressed(goBack);
-    btnBack.parent("controlsWrapper");
-
-    // start over button (reloads entire page)
-    btnRefresh = createButton("start over");
-    btnRefresh.mousePressed(pageRefresh);
-    btnRefresh.parent("controlsWrapper");
+    nameInput.parent("inputsWrapper");
 
     // STEP 2: fonts dropdown
     fontSelect = createSelect();
-    fontSelect.parent("controlsWrapper");
+    fontSelect.parent("inputsWrapper");
     fontSelect.option("Georgia");
     fontSelect.option("Arial");
     fontSelect.option("Courier New");
@@ -89,18 +78,36 @@ async function setup() {
     // STEP 3: color pickers    
     bgColorPicker = createColorPicker('#ffffff');
     textColorPicker = createColorPicker('#000000');
-    bgColorPicker.parent("controlsWrapper");
-    textColorPicker.parent("controlsWrapper");
+    bgColorPicker.parent("inputsWrapper");
+    textColorPicker.parent("inputsWrapper");
 
     // STEP 4: type point size (number)
     typeSize = createInput();
     typeSize.attribute("type", "number");
-    typeSize.parent("controlsWrapper");
+    typeSize.parent("inputsWrapper");
+
+    // create 'next' button and listen for click to advance
+    btnNext = createButton("next");
+    btnNext.parent("btnsWrapper");
+    btnNext.mousePressed(goNext);
+    
+    // create 'back' button and listen for click to go back
+    btnBack = createButton("back");
+    btnBack.mousePressed(goBack);
+    btnBack.parent("btnsWrapper");
+
+    // create start over button (reloads entire page)
+    btnRefresh = createButton("start over");
+    btnRefresh.mousePressed(pageRefresh);
+    btnRefresh.parent("btnsWrapper");
 
     // create 'download' button and listen for click to download png
     btnSavePNG = createButton("download png");
     btnSavePNG.mousePressed(savePNG);
-    btnSavePNG.parent("controlsWrapper");
+    btnSavePNG.parent("btnsWrapper");
+
+    // select question id
+    question = select("#question");
 
     // call updateUI once first (shows only 'next' button by default)
     updateUI();
@@ -121,28 +128,19 @@ function draw() {
     // show text based on stepNum value (where they are in flow)
     // STEP 1
     if (stepNum === 0) { // type input brand name
-        questionBar();
-        text("1. What is the name of your brand?", width/2, height - 50);
+        // do nothing
     // STEP 2
     } else if (stepNum === 1) { // font dropdown
-        questionBar();
-        text("2. Choose a font", width/2, height - 50);
         applyFont();
         text(nameInput.value(), width/2, height/2);
     // STEP 3
     } else if (stepNum === 2) { // color pickers
-        questionBar();
-        text("3. Pick your brand colors (top = bg, bottom = text)", width/2, height - 50);
         applyFont();
         text(nameInput.value(), width/2, height/2);
     // STEP 4
     } else if (stepNum === 3) { // type point size
         applyFont();
         text(nameInput.value(), width/2, height/2);
-        questionBar();
-        textSize(24);
-        textFont("sans-serif");
-        text("4. Enter a type point size - any number you can think of", width/2, height - 50);
     // FINAL WORDMARK
     } else if (stepNum === 4) {
         applyFont();
@@ -165,18 +163,23 @@ function updateUI() {
     btnNext.show();
 
     if (stepNum === 0) {
+        question.html("1. what's your brand name?");
         nameInput.show();
     } else if (stepNum === 1) {
+        question.html("2. choose a font");
         fontSelect.show();
         btnBack.show()
     } else if (stepNum === 2) {
+        question.html("3. select your brand colors");
         bgColorPicker.show();
         textColorPicker.show();
         btnBack.show()
     } else if (stepNum === 3) {
+        question.html("4. how large would you like the text? enter any number");
         typeSize.show();
         btnBack.show();
     } else if (stepNum === 4) {
+        question.html("voila! you may edit your choices below")
         btnNext.hide();
         showDashboard();
     }
