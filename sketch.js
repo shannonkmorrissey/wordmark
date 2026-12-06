@@ -55,6 +55,10 @@ async function setup() {
     euclidBold = await loadFont('fonts/euclid-circular-a-bold.ttf');
     ttNormsEEB = await loadFont('fonts/TT_Norms_Pro_Trial_Expanded_ExtraBlack.ttf');
     
+    // STEP 1: brand name input text box
+    nameInput = createInput("cool brand");
+    nameInput.parent("controlsWrapper");
+
     // create 'next' button and listen for click to advance
     btnNext = createButton("next");
     btnNext.parent("controlsWrapper");
@@ -69,10 +73,6 @@ async function setup() {
     btnRefresh = createButton("start over");
     btnRefresh.mousePressed(pageRefresh);
     btnRefresh.parent("controlsWrapper");
-
-    // STEP 1: brand name input text box
-    nameInput = createInput("type brand name");
-    nameInput.parent("controlsWrapper");
 
     // STEP 2: fonts dropdown
     fontSelect = createSelect();
@@ -110,12 +110,6 @@ async function setup() {
 function draw() {
 
     background(bgColorPicker.value());
-    push();
-        stroke(0);
-        strokeWeight(1);
-        noFill();
-        rect(1,1,width-1,height-100,5)
-    pop();
 
 
     // question text appearance
@@ -132,27 +126,27 @@ function draw() {
     // STEP 2
     } else if (stepNum === 1) { // font dropdown
         questionBar();
-        text("2. Choose a font", width/2, 50);
+        text("2. Choose a font", width/2, height - 50);
         applyFont();
-        text(nameInput.value(), width/2, height - 20);
+        text(nameInput.value(), width/2, height/2);
     // STEP 3
     } else if (stepNum === 2) { // color pickers
         questionBar();
         text("3. Pick your brand colors (top = bg, bottom = text)", width/2, height - 50);
         applyFont();
-        text(nameInput.value(), width/2, height/2 + 20);
+        text(nameInput.value(), width/2, height/2);
     // STEP 4
     } else if (stepNum === 3) { // type point size
         applyFont();
-        text(nameInput.value(), width/2, height/2 + 20);
+        text(nameInput.value(), width/2, height/2);
         questionBar();
         textSize(24);
+        textFont("sans-serif");
         text("4. Enter a type point size - any number you can think of", width/2, height - 50);
-        
     // FINAL WORDMARK
     } else if (stepNum === 4) {
         applyFont();
-        text(nameInput.value(), width/2, height/3);
+        text(nameInput.value(), width/2, height/2);
     }
 
 }
@@ -228,7 +222,8 @@ function pageRefresh() {
 // draws static header bar for question text
 function questionBar() {
     fill(255);
-    rect(1,height-100,width-2,99,5);
+    noStroke();
+    rect(0,height-100,width,100);
     fill(0);
 }
 
