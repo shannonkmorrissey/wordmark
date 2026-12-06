@@ -98,6 +98,7 @@ async function setup() {
 
     // call updateUI once first (shows only 'next' button by default)
     updateUI();
+    
 }
 
 function draw() {
@@ -108,36 +109,34 @@ function draw() {
     textAlign(CENTER, CENTER);
     textFont("sans-serif");
     textSize(24);
-    headerBar();
+    background(bgColorPicker.value());
 
     // show text based on stepNum value (where they are in flow)
+    // STEP 1
     if (stepNum === 0) { // type input brand name
+        headerBar();
         text("1. What is the name of your brand?", width/2, 50);
+    // STEP 2
     } else if (stepNum === 1) { // font dropdown
+        headerBar();
         text("2. Choose a font", width/2, 50);
         applyFont();
-        textSize(60);
         text(nameInput.value(), width/2, height/2 + 20);
+    // STEP 3
     } else if (stepNum === 2) { // color pickers
-        // changes bg color to chosen value
-        background(bgColorPicker.value());
         headerBar();
         text("3. Pick your brand colors (top = bg, bottom = text)", width/2,50);
-        fill(textColorPicker.value());
-        textSize(60);
         applyFont();
         text(nameInput.value(), width/2, height/2 + 20);
+    // STEP 4
     } else if (stepNum === 3) { // type point size
-        background(bgColorPicker.value());
         headerBar();
         text("4. Enter a type point size - any number you can think of", width/2,50);
-        textSize(typeSize.value());
-        text(nameInput.value(), width/2, height/2 + 20);
-    } else if (stepNum === 4) { // final wordmark displayed
-        background(bgColorPicker.value());
-        fill(textColorPicker.value());
         applyFont();
-        textSize(60);
+        text(nameInput.value(), width/2, height/2 + 20);
+    // FINAL WORDMARK
+    } else if (stepNum === 4) {
+        applyFont();
         text(nameInput.value(), width/2, height/3);
     }
 
@@ -170,14 +169,23 @@ function updateUI() {
         btnBack.show();
     } else if (stepNum === 4) {
         btnNext.hide();
-        btnSavePNG.show();
-        btnBack.show()
+        showDashboard();
     }
+}
+
+function showDashboard() {
+    nameInput.show();
+    fontSelect.show();
+    bgColorPicker.show();
+    textColorPicker.show();
+    typeSize.show();
+    btnSavePNG.show();
+    btnBack.show();
 }
 
 // increases stepNum by 1 and updates UI based on its value
 function goNext() {
-    if (stepNum < 3) {
+    if (stepNum < 4) {
         stepNum++;
         updateUI();
     }
@@ -192,7 +200,7 @@ function keyPressed() {
 
 // decreases stepNum by 1 and updates UI based on its value
 function goBack() {
-    if (stepNum > 1 || stepNum < 4) {
+    if (stepNum > 0) {
         stepNum--;
         updateUI();
     }
@@ -221,6 +229,13 @@ function applyFont() {
     } else {
         textFont(fontSelect.value());
     }
+    fill(textColorPicker.value());
+    if (Number(typeSize.value()) === 0) {
+        textSize(60);
+    } else {
+        textSize(Number(typeSize.value()));
+    }
+    //console.log(typeSize.value());
 }
 
 // downloads png of canvas
