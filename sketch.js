@@ -10,7 +10,6 @@ on the selections made
 - takes user selection from color pickers for colors
 
 notes:
-- type point size
 - shapes
 - different font weights, styles
 - solid shape or outline shape
@@ -21,6 +20,7 @@ DONE:
 - preview font when selected at step 2
 - add fonts: proxima nova, ttnorms
 - start over button
+- type point size
 
 TO DO:
 - move elements to above canvas
@@ -28,8 +28,6 @@ TO DO:
 */ 
 
 // VARIABLES
-
-let wrapper; // container for canvas and html elements
 
 // counters
 let stepNum = 0;
@@ -51,8 +49,7 @@ let ttNormsEEB;
 
 // NATIVE FUNCTIONS
 async function setup() {
-    wrapper = createDiv().style('position', 'relative').size(800, 600);
-    createCanvas(800, 600).parent(wrapper);
+    createCanvas(800, 600);
 
     // load local fonts
     euclidBold = await loadFont('fonts/euclid-circular-a-bold.ttf');
@@ -60,21 +57,26 @@ async function setup() {
     
     // create 'next' button and listen for click to advance
     btnNext = createButton("next");
+    btnNext.parent("controlsWrapper");
     btnNext.mousePressed(goNext);
-
+    
     // create 'back' button and listen for click to go back
     btnBack = createButton("back");
     btnBack.mousePressed(goBack);
+    btnBack.parent("controlsWrapper");
 
     // start over button (reloads entire page)
     btnRefresh = createButton("start over");
     btnRefresh.mousePressed(pageRefresh);
+    btnRefresh.parent("controlsWrapper");
 
     // STEP 1: brand name input text box
     nameInput = createInput("type brand name");
+    nameInput.parent("controlsWrapper");
 
     // STEP 2: fonts dropdown
     fontSelect = createSelect();
+    fontSelect.parent("controlsWrapper");
     fontSelect.option("Georgia");
     fontSelect.option("Arial");
     fontSelect.option("Courier New");
@@ -87,14 +89,18 @@ async function setup() {
     // STEP 3: color pickers    
     bgColorPicker = createColorPicker('#ffffff');
     textColorPicker = createColorPicker('#000000');
+    bgColorPicker.parent("controlsWrapper");
+    textColorPicker.parent("controlsWrapper");
 
     // STEP 4: type point size (number)
     typeSize = createInput();
     typeSize.attribute("type", "number");
+    typeSize.parent("controlsWrapper");
 
     // create 'download' button and listen for click to download png
     btnSavePNG = createButton("download png");
     btnSavePNG.mousePressed(savePNG);
+    btnSavePNG.parent("controlsWrapper");
 
     // call updateUI once first (shows only 'next' button by default)
     updateUI();
@@ -102,38 +108,47 @@ async function setup() {
 }
 
 function draw() {
-    background(255);
+
+    background(bgColorPicker.value());
+    push();
+        stroke(0);
+        strokeWeight(1);
+        noFill();
+        rect(1,1,width-1,height-100,5)
+    pop();
+
 
     // question text appearance
     fill(0);
     textAlign(CENTER, CENTER);
     textFont("sans-serif");
     textSize(24);
-    background(bgColorPicker.value());
 
     // show text based on stepNum value (where they are in flow)
     // STEP 1
     if (stepNum === 0) { // type input brand name
-        headerBar();
-        text("1. What is the name of your brand?", width/2, 50);
+        questionBar();
+        text("1. What is the name of your brand?", width/2, height - 50);
     // STEP 2
     } else if (stepNum === 1) { // font dropdown
-        headerBar();
+        questionBar();
         text("2. Choose a font", width/2, 50);
         applyFont();
-        text(nameInput.value(), width/2, height/2 + 20);
+        text(nameInput.value(), width/2, height - 20);
     // STEP 3
     } else if (stepNum === 2) { // color pickers
-        headerBar();
-        text("3. Pick your brand colors (top = bg, bottom = text)", width/2,50);
+        questionBar();
+        text("3. Pick your brand colors (top = bg, bottom = text)", width/2, height - 50);
         applyFont();
         text(nameInput.value(), width/2, height/2 + 20);
     // STEP 4
     } else if (stepNum === 3) { // type point size
-        headerBar();
-        text("4. Enter a type point size - any number you can think of", width/2,50);
         applyFont();
         text(nameInput.value(), width/2, height/2 + 20);
+        questionBar();
+        textSize(24);
+        text("4. Enter a type point size - any number you can think of", width/2, height - 50);
+        
     // FINAL WORDMARK
     } else if (stepNum === 4) {
         applyFont();
@@ -211,10 +226,9 @@ function pageRefresh() {
 }
 
 // draws static header bar for question text
-function headerBar() {
-    noStroke();
-    fill(222);
-    rect(0,0,width,100);
+function questionBar() {
+    fill(255);
+    rect(1,height-100,width-2,99,5);
     fill(0);
 }
 

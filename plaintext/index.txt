@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>wordmark generator</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- fonts -->
+    <!-- google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- inter --><link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <!-- adobe -->
+    <!-- proxima nova --><link rel="stylesheet" href="https://use.typekit.net/ftf5ttw.css">
+    
+    <!-- p5.js -->
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+  </head>
+  <body>
+    <div id="controlsWrapper"></div>
+    <main></main>
+    <script src="sketch.js"></script>
+  </body>
+</html>
