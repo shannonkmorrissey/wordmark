@@ -80,23 +80,23 @@ async function setup() {
     textColorPicker.parent("inputsWrapper");
 
     // STEP 4: type point size (number)
-    typeSize = createSlider(0, windowWidth*4, 60, 1);
+    typeSize = createSlider(0, windowWidth, 60, 1);
     typeSize.parent("inputsWrapper");
-
-    // create 'next' button and listen for click to advance
-    btnNext = createButton("next");
-    btnNext.parent("btnsWrapper");
-    btnNext.mousePressed(goNext);
     
     // create 'back' button and listen for click to go back
     btnBack = createButton("back");
     btnBack.mousePressed(goBack);
     btnBack.parent("btnsWrapper");
 
+    // create 'next' button and listen for click to advance
+    btnNext = createButton("next");
+    btnNext.parent("btnsWrapper");
+    btnNext.mousePressed(goNext);
+
     // create start over button (reloads entire page)
     btnRefresh = createButton("start over");
     btnRefresh.mousePressed(pageRefresh);
-    btnRefresh.parent("btnsWrapper");
+    //btnRefresh.parent("btnsWrapper");
 
     // create 'download' button and listen for click to download png
     btnSavePNG = createButton("download png");
@@ -113,33 +113,10 @@ async function setup() {
 
 function draw() {
 
-    background(bgColorPicker.value());
+    background(color(bgColorPicker.value()));
     textAlign(CENTER, CENTER);
-
-    // show wordmark based on stepNum value (where they are in flow)
-    // STEP 1
-    if (stepNum === 0) { // type input brand name
-        // do nothing
-    // STEP 2
-    } else if (stepNum === 1) { // font dropdown
-        applyFont();
-        textSize(60);
-        text(nameInput.value(), width/2, height/2);
-    // STEP 3
-    } else if (stepNum === 2) { // color pickers
-        applyFont();
-        textSize(60);
-        text(nameInput.value(), width/2, height/2);
-    // STEP 4
-    } else if (stepNum === 3) { // type point size
-        applyFont();
-        text(nameInput.value(), width/2, height/2);
-    // FINAL WORDMARK
-    } else if (stepNum === 4) {
-        applyFont();
-        text(nameInput.value(), width/2, height/2);
-    }
-
+    applyFont();
+    text(nameInput.value(), width/2, height/2);
 }
 
 // CUSTOM FUNCTIONS
@@ -168,7 +145,7 @@ function updateUI() {
         textColorPicker.show();
         btnBack.show()
     } else if (stepNum === 3) {
-        question.html("4. how large would you like the text?");
+        question.html("4. what size would you like the text?");
         typeSize.show();
         btnBack.show();
     } else if (stepNum === 4) {
@@ -215,7 +192,7 @@ function pageRefresh() {
     location.reload();
 }
 
-// applies chosen font, including necessary check for locally stored font variables
+// applies chosen font, including check for certain local and adobe linked font variables
 function applyFont() {
     if (fontSelect.value() === "Euclid Circular Bold") {
         textFont(euclidBold);
