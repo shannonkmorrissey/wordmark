@@ -13,8 +13,6 @@ notes:
 - shapes
 - different font weights, styles
 - solid shape or outline shape
-- random button
-
 
 DONE:
 - preview font when selected at step 2
@@ -26,16 +24,16 @@ DONE:
 - inputs at end
 
 TO DO:
-
+- random button
 
 */ 
 
 // VARIABLES
 
-// counters
+// step counter
 let stepNum = 0;
 
-// elements
+// html elements
 let question;
 let btnNext;
 let btnBack;
@@ -53,7 +51,7 @@ let ttNormsEEB;
 
 // NATIVE FUNCTIONS
 async function setup() {
-    createCanvas(800, 600);
+    createCanvas(windowWidth-50, 600);
 
     // load local fonts
     euclidBold = await loadFont('fonts/euclid-circular-a-bold.ttf');
@@ -82,8 +80,7 @@ async function setup() {
     textColorPicker.parent("inputsWrapper");
 
     // STEP 4: type point size (number)
-    typeSize = createInput();
-    typeSize.attribute("type", "number");
+    typeSize = createSlider(0, windowWidth*4, 60, 1);
     typeSize.parent("inputsWrapper");
 
     // create 'next' button and listen for click to advance
@@ -117,25 +114,21 @@ async function setup() {
 function draw() {
 
     background(bgColorPicker.value());
-
-
-    // question text appearance
-    fill(0);
     textAlign(CENTER, CENTER);
-    textFont("sans-serif");
-    textSize(24);
 
-    // show text based on stepNum value (where they are in flow)
+    // show wordmark based on stepNum value (where they are in flow)
     // STEP 1
     if (stepNum === 0) { // type input brand name
         // do nothing
     // STEP 2
     } else if (stepNum === 1) { // font dropdown
         applyFont();
+        textSize(60);
         text(nameInput.value(), width/2, height/2);
     // STEP 3
     } else if (stepNum === 2) { // color pickers
         applyFont();
+        textSize(60);
         text(nameInput.value(), width/2, height/2);
     // STEP 4
     } else if (stepNum === 3) { // type point size
@@ -175,7 +168,7 @@ function updateUI() {
         textColorPicker.show();
         btnBack.show()
     } else if (stepNum === 3) {
-        question.html("4. how large would you like the text? enter any number");
+        question.html("4. how large would you like the text?");
         typeSize.show();
         btnBack.show();
     } else if (stepNum === 4) {
@@ -222,14 +215,6 @@ function pageRefresh() {
     location.reload();
 }
 
-// draws static header bar for question text
-function questionBar() {
-    fill(255);
-    noStroke();
-    rect(0,height-100,width,100);
-    fill(0);
-}
-
 // applies chosen font, including necessary check for locally stored font variables
 function applyFont() {
     if (fontSelect.value() === "Euclid Circular Bold") {
@@ -242,12 +227,7 @@ function applyFont() {
         textFont(fontSelect.value());
     }
     fill(textColorPicker.value());
-    if (Number(typeSize.value()) === 0) {
-        textSize(60);
-    } else {
-        textSize(Number(typeSize.value()));
-    }
-    //console.log(typeSize.value());
+    textSize(Number(typeSize.value()));
 }
 
 // downloads png of canvas
