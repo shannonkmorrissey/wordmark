@@ -277,7 +277,7 @@ function drawWordmark() {
     } else if (shapeSelect.value() === "triangle") {
         let points = currentFont.textToPoints(nameInput.value(), width/2, height/2, { sampleFactor: shapeDensitySlider.value()});
         for (let p of points) {
-            triangle(p.x, p.y - halfSize, p.x - halfSize, p.y + halfSize, p.x + halfSize, p.y + halfSize, shapeSizeSlider.value());
+            triangle(p.x, p.y - halfSize, p.x - halfSize, p.y + halfSize, p.x + halfSize, p.y + halfSize);
         }
     }
 
