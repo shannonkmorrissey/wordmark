@@ -25,6 +25,7 @@ DONE:
 
 TO DO:
 - random button
+- chicago kare font 2024 Duane King
 
 */ 
 
@@ -48,15 +49,21 @@ let typeSize;
 // fonts
 let euclidBold;
 let ttNormsEEB;
+let bunchlo;
+let amarante;
+let chicagoKare;
 
 // NATIVE FUNCTIONS
 async function setup() {
     createCanvas(windowWidth-50, 600);
 
     // load local fonts
+    amarante = await loadFont('fonts/amarante.ttf');
+    bunchlo = await loadFont('fonts/bunchlo.ttf');
+    chicagoKare = await loadFont('fonts/chicago-kare.ttf');
     euclidBold = await loadFont('fonts/euclid-circular-a-bold.ttf');
     ttNormsEEB = await loadFont('fonts/TT_Norms_Pro_Trial_Expanded_ExtraBlack.ttf');
-    
+
     // STEP 1: brand name input text box
     nameInput = createInput("cool brand");
     nameInput.parent("inputsWrapper");
@@ -64,23 +71,27 @@ async function setup() {
     // STEP 2: fonts dropdown
     fontSelect = createSelect();
     fontSelect.parent("inputsWrapper");
-    fontSelect.option("Georgia");
-    fontSelect.option("Arial");
-    fontSelect.option("Courier New");
-    fontSelect.option("Impact");
-    fontSelect.option("Inter");
-    fontSelect.option("Proxima Nova Regular");
+    // cannot use texttopoints unless files stored in directory
+    // fontSelect.option("Georgia");
+    // fontSelect.option("Arial");
+    // fontSelect.option("Courier New");
+    // fontSelect.option("Impact");
+    // fontSelect.option("Inter");
+    // fontSelect.option("Proxima Nova Regular");
+    fontSelect.option("Amarante");
+    fontSelect.option("Bunchlo");
+    fontSelect.option("Chicago Kare");
     fontSelect.option("Euclid Circular Bold");
-    fontSelect.option("TT Norms Pro Expanded Extra Black")
+    fontSelect.option("TT Norms Pro Expanded Extra Black");
 
     // STEP 3: color pickers    
-    bgColorPicker = createColorPicker('#ffffff');
     textColorPicker = createColorPicker('#000000');
-    bgColorPicker.parent("inputsWrapper");
+    bgColorPicker = createColorPicker('#ffffff');
     textColorPicker.parent("inputsWrapper");
+    bgColorPicker.parent("inputsWrapper");
 
     // STEP 4: type point size (number)
-    typeSize = createSlider(0, windowWidth, 60, 1);
+    typeSize = createSlider(0, windowWidth/2, 60, 1);
     typeSize.parent("inputsWrapper");
     
     // create 'back' button and listen for click to go back
@@ -108,7 +119,6 @@ async function setup() {
 
     // call updateUI once first (shows only 'next' button by default)
     updateUI();
-    
 }
 
 function draw() {
@@ -141,8 +151,8 @@ function updateUI() {
         btnBack.show()
     } else if (stepNum === 2) {
         question.html("3. select your brand colors");
-        bgColorPicker.show();
         textColorPicker.show();
+        bgColorPicker.show();
         btnBack.show()
     } else if (stepNum === 3) {
         question.html("4. what size would you like the text?");
@@ -194,15 +204,22 @@ function pageRefresh() {
 
 // applies chosen font, including check for certain local and adobe linked font variables
 function applyFont() {
-    if (fontSelect.value() === "Euclid Circular Bold") {
+    if (stepNum >= 1) {
+        if (fontSelect.value() === "Euclid Circular Bold") {
         textFont(euclidBold);
-    } else if (fontSelect.value() === "Proxima Nova Regular") {
-        textFont("proxima-nova");
-    } else if (fontSelect.value() === "TT Norms Pro Expanded Extra Black") {
-        textFont(ttNormsEEB);
-    } else {
-        textFont(fontSelect.value());
+        } else if (fontSelect.value() === "TT Norms Pro Expanded Extra Black") {
+            textFont(ttNormsEEB);
+        } else if (fontSelect.value() === "Bunchlo") {
+            textFont(bunchlo);
+        } else if (fontSelect.value() === "Amarante") {
+            textFont(amarante);
+        } else if (fontSelect.value() === "Chicago Kare") {
+            textFont(chicagoKare);
+        } else {
+            textFont("sans-serif");
+        }
     }
+
     fill(textColorPicker.value());
     textSize(Number(typeSize.value()));
 }
