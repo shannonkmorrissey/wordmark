@@ -1,31 +1,35 @@
 /* about
 
+author: shannon morrissey
+
 wordmark generator (working title) is a web based tool that asks a user to 
 type a word and make design selections then generates a wordmark based 
 on the selections made
 
-- keeps track of which step user is on and shows relevant UI
-- takes user text input for brand name
-- takes user selection from dropdown for font choice
-- takes user selection from color pickers for colors
+ai acknowledgment: I used google gemini neon with the following instructions: 
+educational tone, format responses like a teacher prompting a student and giving step by step instructions
+and explaining concepts as they go. do not generate code and provide solutions unless specifically asked,
+and encourage me to try to discover the answer on my own. keep the tone straightforward without excessive praise.
+remain skeptical and not sycophantic. do not make creative and/or design decisions. always wait for my choice
+for creative and/or design decisions.
 
-notes:
-- shapes
-- different font weights, styles
-- solid shape or outline shape
+- keeps track of which step user is on and shows relevant UI
+- takes user text input for brand name, font choice, colors, and shapes
 
 DONE:
-- preview font when selected at step 2
-- add fonts: proxima nova, ttnorms
+- preview font when selected 
+- add fonts
 - start over button
 - type point size
 - move elements to below canvas
 - canvas & html elements wrapper divs
 - inputs at end
+- chicago kare font 2024 Duane King
 
 TO DO:
 - random button
-- chicago kare font 2024 Duane King
+- stroke/no stroke, fill/no fill
+- input labels
 
 */ 
 
