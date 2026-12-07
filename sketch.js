@@ -261,6 +261,7 @@ function applyFont() {
 }
 
 function drawWordmark() {
+    let halfSize = shapeSizeSlider.value()/2; // for drawing triangle points
     if (shapeSelect.value() === "solid text") {
         text(nameInput.value(), width/2, height/2);
     } else if (shapeSelect.value() === "circle") {
@@ -272,6 +273,11 @@ function drawWordmark() {
         let points = currentFont.textToPoints(nameInput.value(), width/2, height/2, { sampleFactor: shapeDensitySlider.value()});
         for (let p of points) {
             square(p.x, p.y, shapeSizeSlider.value());
+        }
+    } else if (shapeSelect.value() === "triangle") {
+        let points = currentFont.textToPoints(nameInput.value(), width/2, height/2, { sampleFactor: shapeDensitySlider.value()});
+        for (let p of points) {
+            triangle(p.x, p.y - halfSize, p.x - halfSize, p.y + halfSize, p.x + halfSize, p.y + halfSize, shapeSizeSlider.value());
         }
     }
 
