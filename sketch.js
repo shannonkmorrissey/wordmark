@@ -45,6 +45,9 @@ let fontSelect;
 let bgColorPicker;
 let textColorPicker;
 let typeSize;
+let shapeSelect;
+let shapeSizeSlider;
+let shapeDensitySlider;
 
 // fonts
 let euclidBold;
@@ -52,6 +55,7 @@ let ttNormsEEB;
 let bunchlo;
 let amarante;
 let chicagoKare;
+let currentFont;
 
 // NATIVE FUNCTIONS
 async function setup() {
@@ -91,8 +95,25 @@ async function setup() {
     bgColorPicker.parent("inputsWrapper");
 
     // STEP 4: type point size (number)
-    typeSize = createSlider(0, windowWidth/2, 60, 1);
+    typeSize = createSlider(0, windowWidth/3, 60, 1);
     typeSize.parent("inputsWrapper");
+
+    // STEP 5: textToPoints
+    // shape dropdown
+    shapeSelect = createSelect();
+    shapeSelect.option("solid text");
+    shapeSelect.option("circle");
+    shapeSelect.option("square");
+    shapeSelect.option("triangle");
+    shapeSelect.parent("inputsWrapper");
+
+    // shape size slider
+    shapeSizeSlider = createSlider(0, windowWidth/2, 10, 1);
+    shapeSizeSlider.parent("inputsWrapper");
+
+    // shape density slider
+    shapeDensitySlider = createSlider(0, 1, 0.05,0.01);
+    shapeDensitySlider.parent("inputsWrapper");
     
     // create 'back' button and listen for click to go back
     btnBack = createButton("back");
@@ -122,11 +143,10 @@ async function setup() {
 }
 
 function draw() {
-
     background(color(bgColorPicker.value()));
     textAlign(CENTER, CENTER);
     applyFont();
-    text(nameInput.value(), width/2, height/2);
+    drawWordmark();
 }
 
 // CUSTOM FUNCTIONS
@@ -140,6 +160,9 @@ function updateUI() {
     typeSize.hide();
     btnSavePNG.hide();
     btnBack.hide();
+    shapeDensitySlider.hide();
+    shapeSelect.hide();
+    shapeSizeSlider.hide();
     btnNext.show();
 
     if (stepNum === 0) {
@@ -155,10 +178,16 @@ function updateUI() {
         bgColorPicker.show();
         btnBack.show()
     } else if (stepNum === 3) {
-        question.html("4. what size would you like the text?");
+        question.html("4. drag the slider to adjust the text size");
         typeSize.show();
         btnBack.show();
     } else if (stepNum === 4) {
+        question.html("5. choose how you would like to style the text");
+        shapeSelect.show();
+        shapeSizeSlider.show();
+        shapeDensitySlider.show();
+        btnBack.show();
+    } else if (stepNum === 5) {
         question.html("voila! you may edit your choices below")
         btnNext.hide();
         showDashboard();
@@ -171,13 +200,16 @@ function showDashboard() {
     bgColorPicker.show();
     textColorPicker.show();
     typeSize.show();
+    shapeSelect.show();
+    shapeSizeSlider.show();
+    shapeDensitySlider.show();
     btnSavePNG.show();
     btnBack.show();
 }
 
 // increases stepNum by 1 and updates UI based on its value
 function goNext() {
-    if (stepNum < 4) {
+    if (stepNum < 5) {
         stepNum++;
         updateUI();
     }
@@ -204,24 +236,45 @@ function pageRefresh() {
 
 // applies chosen font, including check for certain local and adobe linked font variables
 function applyFont() {
+    
     if (stepNum >= 1) {
         if (fontSelect.value() === "Euclid Circular Bold") {
-        textFont(euclidBold);
+            currentFont = euclidBold;
         } else if (fontSelect.value() === "TT Norms Pro Expanded Extra Black") {
-            textFont(ttNormsEEB);
+            currentFont = ttNormsEEB;
         } else if (fontSelect.value() === "Bunchlo") {
-            textFont(bunchlo);
+            currentFont = bunchlo;
         } else if (fontSelect.value() === "Amarante") {
-            textFont(amarante);
+            currentFont = amarante;
         } else if (fontSelect.value() === "Chicago Kare") {
-            textFont(chicagoKare);
+            currentFont = chicagoKare;
         } else {
-            textFont("sans-serif");
+            currentFont = "sans-serif";
         }
+    } else {
+        currentFont = "sans-serif"
     }
 
     fill(textColorPicker.value());
+    textFont(currentFont);
     textSize(Number(typeSize.value()));
+}
+
+function drawWordmark() {
+    if (shapeSelect.value() === "solid text") {
+        text(nameInput.value(), width/2, height/2);
+    } else if (shapeSelect.value() === "circle") {
+        let points = currentFont.textToPoints(nameInput.value(), width/2, height/2, { sampleFactor: shapeDensitySlider.value()});
+        for (let p of points) {
+            circle(p.x, p.y, shapeSizeSlider.value());
+        }
+    } else if (shapeSelect.value() === "square") {
+        let points = currentFont.textToPoints(nameInput.value(), width/2, height/2, { sampleFactor: shapeDensitySlider.value()});
+        for (let p of points) {
+            square(p.x, p.y, shapeSizeSlider.value());
+        }
+    }
+
 }
 
 // downloads png of canvas
